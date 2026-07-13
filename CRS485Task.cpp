@@ -33,11 +33,7 @@ CRS485Task::~CRS485Task()
 	{
 		vTaskDelay(1);
 	}
-#if (INCLUDE_vTaskDelete == 1)
-	while (mTaskHandle != nullptr);
-#else
 	while (mTaskQueue != nullptr);
-#endif
 
 	vQueueDelete(mQueueSet);
 #if CONFIG_PM_ENABLE
