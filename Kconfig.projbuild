@@ -1,0 +1,12 @@
+menu "RS485"
+
+    config RS485_COLLISION_DETECT
+        bool "Enable collision detect on RS485."
+        default y
+        help
+            Проверка посылаемых данных на одновременную передачу от нескольких устройств:
+            своя передача читается с линии обратно, и при расхождении сообщение передаётся повторно.
+            Приёмник драйвера RS485 должен быть включён всегда (~RE на земле).
+            По умолчанию задаёт режим UART_MODE_RS485_COLLISION_DETECT, иначе UART_MODE_RS485_HALF_DUPLEX.
+
+endmenu
