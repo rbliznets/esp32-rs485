@@ -21,6 +21,8 @@ static const char *TAG = "CRS485Task";
 CRS485Task::CRS485Task(SRS485Config *cfg) : CBaseTask()
 {
 	std::memcpy(&mConfig, cfg, sizeof(SRS485Config));
+	// Подписка на task watchdog: ожидание в цикле ограничено TASK_MAX_BLOCK_TIME
+	mWdtSubscribe = true;
 	mQueueSet = xQueueCreateSet(RS485TASK_LENGTH + RS485_EVEN_BUF);
 
 #if CONFIG_PM_ENABLE
@@ -437,6 +439,7 @@ void CRS485Task::run()
 	for (;;)
 	{
 		xActivatedMember = xQueueSelectFromSet(mQueueSet, wait);
+		wdtReset(); // цикл использует набор очередей, а не getMessage
 		// Сначала разбирается всё накопленное: решение о передаче принимается по свежему
 		// состоянию линии и очередей. На запись набора из очереди берётся ровно одно сообщение.
 		while (xActivatedMember != nullptr)
