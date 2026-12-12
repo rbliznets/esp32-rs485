@@ -34,11 +34,7 @@ CRS485Task::CRS485Task(SRS485Config *cfg) : CBaseTask()
 CRS485Task::~CRS485Task()
 {
 	sendCmd(MSG_END_TASK);
-	do
-	{
-		vTaskDelay(1);
-	}
-	while (mTaskQueue != nullptr);
+	waitForExit();
 
 	vQueueDelete(mQueueSet);
 #if CONFIG_PM_ENABLE
@@ -50,15 +46,14 @@ void CRS485Task::initUart()
 {
 	if (!mRun)
 	{
-		uart_config_t uart_config = {
-			.baud_rate = 115200,
-			.data_bits = UART_DATA_8_BITS,
-			.parity = UART_PARITY_DISABLE,
-			.stop_bits = UART_STOP_BITS_1,
-			.flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
-			.rx_flow_ctrl_thresh = 3,
-			.source_clk = UART_SCLK_DEFAULT,
-			.flags = {0, 0}};
+		uart_config_t uart_config = {};
+		uart_config.baud_rate = 115200;
+		uart_config.data_bits = UART_DATA_8_BITS;
+		uart_config.parity = UART_PARITY_DISABLE;
+		uart_config.stop_bits = UART_STOP_BITS_1;
+		uart_config.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
+		uart_config.rx_flow_ctrl_thresh = 3;
+		uart_config.source_clk = UART_SCLK_DEFAULT;
 		int intr_alloc_flags = 0;
 
 #if CONFIG_UART_ISR_IN_IRAM
