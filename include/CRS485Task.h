@@ -35,7 +35,11 @@
 #define RS485_RETRY_MAX (5)		///< Число попыток передачи сообщения при коллизиях.
 
 #ifdef CONFIG_ESP_TASK_WDT
-#define TASK_MAX_BLOCK_TIME pdMS_TO_TICKS((CONFIG_ESP_TASK_WDT_TIMEOUT_S - 1) * 1000 + 500)
+#if CONFIG_ESP_TASK_WDT_TIMEOUT_S >= 3
+#define TASK_MAX_BLOCK_TIME pdMS_TO_TICKS((CONFIG_ESP_TASK_WDT_TIMEOUT_S * 1000) / 3)
+#else
+#define TASK_MAX_BLOCK_TIME pdMS_TO_TICKS(500)
+#endif
 #else
 #define TASK_MAX_BLOCK_TIME portMAX_DELAY
 #endif
